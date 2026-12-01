@@ -1415,19 +1415,38 @@ function renderEarningsDetail(d, evalResult) {
       if (!wrap.dataset.loaded) {
         const t = d.perTicker.find(x => x.ticker === ticker);
         const hist = [...(t?.history || [])]; // newest first
+        // Same nested layout as the Leading Sectors expansion (movers-detail).
         wrap.innerHTML = `
-          <table class="data earn-hist">
-            <thead><tr><th>Quarter</th><th class="num">Estimate</th><th class="num">Actual</th><th class="num">Surprise</th><th>Result</th></tr></thead>
-            <tbody>${hist.map(q => `
-              <tr>
-                <td>${q.quarter}</td>
-                <td class="num">${q.estimate?.toFixed(2) ?? "–"}</td>
-                <td class="num">${q.actual?.toFixed(2) ?? "–"}</td>
-                <td class="num ${q.beat ? "beat" : "miss"}">${q.surprise >= 0 ? "+" : ""}${(q.surprise ?? 0).toFixed(1)}%</td>
-                <td class="${q.beat ? "beat" : "miss"}">${q.beat ? "BEAT" : "MISS"}</td>
-              </tr>`).join("")}
-            </tbody>
-          </table>`;
+          <div class="movers-wrapper">
+            <table class="data movers-detail earn-hist">
+              <colgroup>
+                <col class="col-eh-quarter">
+                <col class="col-eh-num">
+                <col class="col-eh-num">
+                <col class="col-eh-num">
+                <col class="col-eh-result">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Quarter</th>
+                  <th class="num">EPS estimate</th>
+                  <th class="num">EPS actual</th>
+                  <th class="num">Surprise</th>
+                  <th class="num">Result</th>
+                </tr>
+              </thead>
+              <tbody>${hist.map(q => `
+                <tr>
+                  <td class="eh-quarter">${q.quarter}</td>
+                  <td class="num">${q.estimate?.toFixed(2) ?? "–"}</td>
+                  <td class="num">${q.actual?.toFixed(2) ?? "–"}</td>
+                  <td class="num ${q.beat ? "beat" : "miss"}">${q.surprise >= 0 ? "+" : ""}${(q.surprise ?? 0).toFixed(1)}%</td>
+                  <td class="num"><span class="status-pill ${q.beat ? "green" : "red"}">${q.beat ? "BEAT" : "MISS"}</span></td>
+                </tr>`).join("")}
+              </tbody>
+            </table>
+            <div class="constituents-note">Last ${hist.length} reported quarters · estimate is the analyst consensus before the report${d.provider ? ` · source: ${d.provider}` : ""}</div>
+          </div>`;
         wrap.dataset.loaded = "1";
       }
     });
