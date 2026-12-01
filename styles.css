@@ -769,7 +769,7 @@ table.movers-detail thead th.num { text-align: right; }
 table.movers-detail tbody td {
   padding: 6px 12px;
   font-size: 13px;
-  border-bottom: 1px solid rgba(48,54,61,0.45);
+  border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
 table.movers-detail tbody tr:last-child td { border-bottom: none; }
@@ -865,13 +865,28 @@ table.data td.na { color: var(--text-dim); }
 table.earnings-table tr.earn-row { cursor: pointer; }
 table.earnings-table tr.earn-row.no-hist { cursor: default; }
 table.earnings-table tr.earn-row:not(.no-hist):hover td { background: rgba(88,166,255,0.08); }
-table.earnings-table > tbody > tr.earn-detail-row > td { background: var(--bg); padding: 0; border-bottom: 1px solid var(--border); }
-/* Expanded quarterly history reuses the sectors "movers-detail" layout;
-   only the column widths are specific to earnings. */
-.col-eh-num    { width: 120px; }
-.col-eh-result { width: 90px; }
-/* col-eh-quarter takes the remaining space */
-table.earn-hist tbody td.eh-quarter { color: var(--text-dim); font-size: 12px; }
+table.earnings-table tr.earn-row.open td { background: rgba(88,166,255,0.05); }
+/* Fixed columns so expanding a ticker never shifts the layout */
+table.earnings-table { table-layout: fixed; }
+.col-e-est    { width: 170px; }
+.col-e-sur    { width: 110px; }
+.col-e-latest { width: 100px; }
+.col-e-hist   { width: 150px; }
+/* Past quarters: sub-rows in the same columns as the latest-quarter row */
+table.earnings-table tr.earn-sub td {
+  background: var(--bg);
+  font-size: 12px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+}
+table.earnings-table tr.earn-sub td.earn-sub-q { padding-left: 36px; color: var(--text-dim); }
+table.earnings-table tr.earn-sub-note td {
+  padding: 6px 12px 10px 36px;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--text-dim);
+}
 
 .rule-box {
   background: var(--panel-2);
@@ -974,9 +989,7 @@ table.fedwatch-table td.num { white-space: nowrap; }
   /* Mover-detail (sectors expansion): preserve readability via scroll */
   .movers-wrapper { padding: 4px 4px 12px 12px; overflow-x: auto; }
   table.movers-detail { min-width: 560px; }
-  table.movers-detail.earn-hist { min-width: 440px; }
-  .col-eh-num { width: 84px; }
-  .col-eh-result { width: 70px; }
+  table.earnings-table { min-width: 560px; }
 
   /* History chart: shorter on phones */
   .chart-wrap, .detail-chart { height: 220px; }

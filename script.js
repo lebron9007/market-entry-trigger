@@ -1369,10 +1369,7 @@ function renderEarningsDetail(d, evalResult) {
         <td class="num ${cls}">${noData || t.surprise == null ? "–" : `${t.surprise >= 0 ? "+" : ""}${t.surprise.toFixed(1)}%`}</td>
         <td class="${cls}">${noData ? "No data" : t.beat ? "BEAT" : "MISS"}</td>
         <td class="beat-strip-cell">${beatStrip(t.history)}</td>
-      </tr>
-      <tr class="earn-detail-row" data-detail="${t.ticker}" hidden>
-        <td colspan="5"><div class="earn-hist-wrap" data-content="${t.ticker}"></div></td>
-      </tr>`;
+      </tr>${hasHist ? earnSubRows(t, d.provider) : ""}`;
   }).join("");
 
   document.getElementById("earnings-detail").innerHTML = `
@@ -1393,6 +1390,13 @@ function renderEarningsDetail(d, evalResult) {
     <div class="detail-section">
       <h3>Latest quarter — per ticker · recent quarters at right</h3>
       <table class="data earnings-table">
+        <colgroup>
+          <col class="col-e-ticker">
+          <col class="col-e-est">
+          <col class="col-e-sur">
+          <col class="col-e-latest">
+          <col class="col-e-hist">
+        </colgroup>
         <thead><tr><th>Ticker</th><th class="num">Est → Act</th><th class="num">Surprise</th><th>Latest</th><th>Beat history</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
@@ -1401,56 +1405,42 @@ function renderEarningsDetail(d, evalResult) {
       <strong>Rule:</strong> Trigger when ≥60% of the leading sector's top constituents beat their EPS estimate. A sector that's both clearly outperforming <em>and</em> beating earnings has fundamental backing — the kind institutions chase. The momentum strip shows whether that beat rate is on an upward trajectory.
     </div>`;
 
-  // Wire expand/collapse for per-ticker quarterly history.
+  // Expand/collapse a ticker's past quarters (sub-rows under the same
+  // columns as the latest-quarter row).
   document.querySelectorAll("#earnings-detail .earn-row").forEach(row => {
     if (row.classList.contains("no-hist")) return;
     row.addEventListener("click", () => {
       const ticker = row.dataset.ticker;
-      const detailRow = document.querySelector(`#earnings-detail .earn-detail-row[data-detail="${ticker}"]`);
-      const wrap = detailRow.querySelector(".earn-hist-wrap");
+      const subs = document.querySelectorAll(`#earnings-detail tr.earn-sub[data-parent="${ticker}"]`);
+      const open = subs.length && !subs[0].hidden;
+      subs.forEach(tr => { tr.hidden = open; });
+      row.classList.toggle("open", !open);
       const expander = row.querySelector(".expander");
-      if (!detailRow.hidden) { detailRow.hidden = true; if (expander) expander.textContent = "▶"; return; }
-      detailRow.hidden = false;
-      if (expander) expander.textContent = "▼";
-      if (!wrap.dataset.loaded) {
-        const t = d.perTicker.find(x => x.ticker === ticker);
-        const hist = [...(t?.history || [])]; // newest first
-        // Same nested layout as the Leading Sectors expansion (movers-detail).
-        wrap.innerHTML = `
-          <div class="movers-wrapper">
-            <table class="data movers-detail earn-hist">
-              <colgroup>
-                <col class="col-eh-quarter">
-                <col class="col-eh-num">
-                <col class="col-eh-num">
-                <col class="col-eh-num">
-                <col class="col-eh-result">
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>Quarter</th>
-                  <th class="num">EPS estimate</th>
-                  <th class="num">EPS actual</th>
-                  <th class="num">Surprise</th>
-                  <th class="num">Result</th>
-                </tr>
-              </thead>
-              <tbody>${hist.map(q => `
-                <tr>
-                  <td class="eh-quarter">${q.quarter}</td>
-                  <td class="num">${q.estimate?.toFixed(2) ?? "–"}</td>
-                  <td class="num">${q.actual?.toFixed(2) ?? "–"}</td>
-                  <td class="num ${q.beat ? "beat" : "miss"}">${q.surprise >= 0 ? "+" : ""}${(q.surprise ?? 0).toFixed(1)}%</td>
-                  <td class="num"><span class="status-pill ${q.beat ? "green" : "red"}">${q.beat ? "BEAT" : "MISS"}</span></td>
-                </tr>`).join("")}
-              </tbody>
-            </table>
-            <div class="constituents-note">Last ${hist.length} reported quarters · estimate is the analyst consensus before the report${d.provider ? ` · source: ${d.provider}` : ""}</div>
-          </div>`;
-        wrap.dataset.loaded = "1";
-      }
+      if (expander) expander.textContent = open ? "▶" : "▼";
     });
   });
+}
+
+// Past-quarter sub-rows for one ticker, newest first, laid out in the
+// parent table's columns: quarter | est → act | surprise | result | –.
+function earnSubRows(t, provider) {
+  const hist = t.history || [];
+  const rows = hist.map(q => {
+    const cls = q.beat ? "beat" : "miss";
+    const sur = q.surprise == null ? "–" : `${q.surprise >= 0 ? "+" : ""}${q.surprise.toFixed(1)}%`;
+    return `
+      <tr class="earn-sub" data-parent="${t.ticker}" hidden>
+        <td class="earn-sub-q">${q.quarter}</td>
+        <td class="num">${q.estimate?.toFixed(2) ?? "–"} → ${q.actual?.toFixed(2) ?? "–"}</td>
+        <td class="num ${cls}">${sur}</td>
+        <td class="${cls}">${q.beat ? "BEAT" : "MISS"}</td>
+        <td></td>
+      </tr>`;
+  }).join("");
+  return rows + `
+      <tr class="earn-sub earn-sub-note" data-parent="${t.ticker}" hidden>
+        <td colspan="5">Last ${hist.length} reported quarters · estimate is the analyst consensus before the report${provider ? ` · source: ${provider}` : ""}</td>
+      </tr>`;
 }
 
 
