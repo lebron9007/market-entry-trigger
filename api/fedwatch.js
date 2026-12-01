@@ -103,17 +103,26 @@ async function fetchFuture(year, monthIdx) {
 }
 
 // ----------------------------------------------------------------- FRED
-async function fredLatest(seriesId) {
+// FRED is occasionally slow or unreachable, so every call is time-boxed and
+// retried once; callers treat FRED data as optional.
+async function fredLatest(seriesId, tries = 2) {
   const since = new Date(Date.now() - 60 * 86400000).toISOString().slice(0, 10);
-  const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${seriesId}&cosd=${since}`, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; MarketEntryTrigger/1.0)" }
-  });
-  if (!r.ok) throw new Error(`FRED ${seriesId} HTTP ${r.status}`);
-  const rows = (await r.text()).trim().split("\n").slice(1)
-    .map(l => l.split(",")).filter(([, v]) => v && !isNaN(parseFloat(v)));
-  if (!rows.length) throw new Error(`FRED ${seriesId} empty`);
-  const [date, v] = rows[rows.length - 1];
-  return { date, value: parseFloat(v) };
+  let lastErr;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${seriesId}&cosd=${since}`, {
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; MarketEntryTrigger/1.0)" },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!r.ok) throw new Error(`FRED ${seriesId} HTTP ${r.status}`);
+      const rows = (await r.text()).trim().split("\n").slice(1)
+        .map(l => l.split(",")).filter(([, v]) => v && !isNaN(parseFloat(v)));
+      if (!rows.length) throw new Error(`FRED ${seriesId} empty`);
+      const [date, v] = rows[rows.length - 1];
+      return { date, value: parseFloat(v) };
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
 }
 
 // --------------------------------------------------------------- helpers
@@ -149,8 +158,8 @@ export default async function handler(req, res) {
     const [meetings, effr, tgtU, tgtL] = await Promise.all([
       fetchMeetings(),
       fredLatest("EFFR").catch(() => null),
-      fredLatest("DFEDTARU"),
-      fredLatest("DFEDTARL")
+      fredLatest("DFEDTARU").catch(() => null),
+      fredLatest("DFEDTARL").catch(() => null)
     ]);
 
     // Next meeting whose decision hasn't happened yet.
@@ -191,8 +200,19 @@ export default async function handler(req, res) {
       end = (cur.rate - start * D / N) * N / (N - D);
     }
 
+    // Current target range: FRED if it answered; otherwise infer it from the
+    // pre-meeting rate, since the effective rate always trades inside the
+    // 25bp target band (e.g. 3.88% -> 3.75–4.00%).
+    let currentRange;
+    if (tgtU && tgtL) {
+      currentRange = { lower: tgtL.value, upper: tgtU.value, date: tgtU.date, source: "FRED" };
+    } else {
+      const lower = +(Math.floor(start / STEP + 1e-6) * STEP).toFixed(2);
+      currentRange = { lower, upper: +(lower + STEP).toFixed(2), date: cur.date, source: "futures-implied" };
+    }
+
     const change = end - start;
-    const outcomes = outcomesFromChange(change, tgtL.value, tgtU.value);
+    const outcomes = outcomesFromChange(change, currentRange.lower, currentRange.upper);
     const sum = pred => +outcomes.filter(pred).reduce((a, o) => a + o.prob, 0).toFixed(4);
     const pHike = sum(o => o.steps > 0);
     const pCut  = sum(o => o.steps < 0);
@@ -203,7 +223,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       asOf: cur.date,
       nextMeeting: next,
-      currentRange: { lower: tgtL.value, upper: tgtU.value, date: tgtU.date },
+      currentRange,
       effr,
       method,
       contracts: { meetingMonth: cur, reference: ref },
