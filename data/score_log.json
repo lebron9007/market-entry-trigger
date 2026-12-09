@@ -473,6 +473,49 @@
           "asOf": "2026-10-31"
         }
       }
+    },
+    {
+      "date": "2026-12-08",
+      "score": 3,
+      "partial": false,
+      "conditions": {
+        "vix": {
+          "status": "red",
+          "pass": false,
+          "value": "21.8",
+          "gauge": "8.2 below the 30 trigger",
+          "asOf": "2026-12-08"
+        },
+        "fed": {
+          "status": "red",
+          "pass": false,
+          "value": "3.75–4.00%",
+          "gauge": null,
+          "asOf": "2026-12-08"
+        },
+        "margin": {
+          "status": "green",
+          "pass": true,
+          "value": "$1,448B",
+          "gauge": "Down 2.1% — any decline meets it",
+          "asOf": "2026-10"
+        },
+        "sector": {
+          "status": "green",
+          "pass": true,
+          "value": "XLY",
+          "gauge": "4.9pp above the 3pp bar",
+          "asOf": "2026-12-08",
+          "leader": "XLY"
+        },
+        "earnings": {
+          "status": "green",
+          "pass": true,
+          "value": "70%",
+          "gauge": "7 beats, 6 needed (1 to spare)",
+          "asOf": "2026-10-31"
+        }
+      }
     }
   ]
 }
