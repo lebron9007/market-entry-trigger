@@ -1,7 +1,7 @@
 {
   "_comment": "Auto-updated daily by .github/workflows/update-finra-margin.yml from /api/finra-margin (FINRA via r.jina.ai). Used as the dashboard's fallback when the live scrape fails. Manual edits are fine but will be overwritten on the next successful update. Source: https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics",
   "unitsLabel": "$B",
-  "asOf": "2026-10",
+  "asOf": "2026-11",
   "history": [
     {
       "month": "2025-04",
@@ -78,6 +78,10 @@
     {
       "month": "2026-10",
       "value": 1448.4
+    },
+    {
+      "month": "2026-11",
+      "value": 1360.7
     }
   ]
 }
