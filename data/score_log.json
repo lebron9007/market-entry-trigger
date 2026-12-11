@@ -559,6 +559,46 @@
           "asOf": "2026-10-31"
         }
       }
+    },
+    {
+      "date": "2026-12-11",
+      "score": 2,
+      "partial": true,
+      "conditions": {
+        "vix": {
+          "status": "yellow",
+          "pass": false,
+          "value": "25.6",
+          "gauge": "4.4 below the 30 trigger",
+          "asOf": "2026-12-11"
+        },
+        "fed": {
+          "status": "red",
+          "pass": false,
+          "value": "Hike 71%",
+          "gauge": "Hike odds 71% — must stay under 50%",
+          "asOf": "2026-12-11"
+        },
+        "margin": {
+          "status": "na",
+          "error": "/api/finra-margin HTTP 502"
+        },
+        "sector": {
+          "status": "green",
+          "pass": true,
+          "value": "XLY",
+          "gauge": "6.4pp above the 3pp bar",
+          "asOf": "2026-12-10",
+          "leader": "XLY"
+        },
+        "earnings": {
+          "status": "green",
+          "pass": true,
+          "value": "70%",
+          "gauge": "7 beats, 6 needed (1 to spare)",
+          "asOf": "2026-10-31"
+        }
+      }
     }
   ]
 }
