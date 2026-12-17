@@ -654,8 +654,8 @@
         "vix": {
           "status": "yellow",
           "pass": false,
-          "value": "24.2",
-          "gauge": "5.8 below the 30 trigger",
+          "value": "23.8",
+          "gauge": "6.2 below the 30 trigger",
           "asOf": "2026-12-16"
         },
         "fed": {
@@ -663,7 +663,7 @@
           "pass": false,
           "value": "Hike 83%",
           "gauge": "Hike odds 83% — must stay under 50%",
-          "asOf": "2026-12-16"
+          "asOf": "2026-12-17"
         },
         "margin": {
           "status": "green",
@@ -676,8 +676,8 @@
           "status": "green",
           "pass": true,
           "value": "XLY",
-          "gauge": "7.9pp above the 3pp bar",
-          "asOf": "2026-12-14",
+          "gauge": "7.3pp above the 3pp bar",
+          "asOf": "2026-12-16",
           "leader": "XLY"
         },
         "earnings": {
